@@ -114,6 +114,25 @@ L(foot,add(foot,dir(yaw),.25*S),.115,.09,ink);L(knee,add(knee,[0,-.09*S,0]),.142
 }
 L(P(0,.6,0),P(0,1.08,0),.41,.22,cloth,10)
 L(P(0,.98,0),P(0,1.47,0),.235,big?.45:.325,metal,9)
+// Tapered, wind-driven coat panels
+for(let j=0;j<24;j++){
+let a=T*j/24,w=T/24,tail=.5-.5*cos(a)
+function hem(t,q){let flare=.249+q*(.19+tail*.18),drift=sin(time*3+t*3-q*4)*.064*q
+return P(sin(t)*flare+drift,1.1-q*(.57+tail*.32+.06*sin(8*t)),cos(t)*flare-q*q*tail*(.29+.13*sin(time*2.8+t)))}
+for(let m=0;m<5;m++)quad(hem(a,m/5),hem(a+w,m/5),hem(a+w,(m+1)/5),hem(a,(m+1)/5),m===4&&j%4===0?0x625244:[0x151817,0x2c2d2e,0x1c2124,0x343539][j%4])
+}
+if(!big){
+for(let j=0;j<26;j++){
+let t=j/25-.5
+let clothPoint=(x,q)=>P(x*(.76+.65*q)+q*.16*sin(time*3-q*4),1.49-q*(1.05-.49*Math.abs(x)+.073*sin(x*52)), -.26-.72*q*q-.072*sin(37*x+q*2+time*2))
+for(let m=0;m<6;m++)quad(clothPoint(t,m/6),clothPoint(t+.04,m/6),clothPoint(t+.04,(m+1)/6),clothPoint(t,(m+1)/6),j%5===1?0x383939:0x1b1e21)
+}
+for(let j=0;j<32;j++){let t=T*j/32;L(P(.49*cos(t),1.86,.49*sin(t)),P(0,2.15,0),.009,.002,0x4a443b,3)}
+}else{
+for(let i of [-1,1])for(let j=0;j<13;j++){
+let x=.23+.024*j
+L(P(i*x,1.55+j*.018,-.15),P(i*(x+.23),.76+sin(j*18)*.18,-.52+.15*cos(time*3+j)),.084,.002,j%4?0x201d1e:0x633634,4)}
+}
 for(let j=0;j<4;j++)L(P(0,.94+j*.1,0),P(0,1+j*.1,0),.282+j*.016,.27+j*.016,j===1?trim:ink,9)
 L(P(0,1.46,0),P(0,1.59,0),.29,.2,red)
 L(P(0,1.55,0),P(0,1.92,0),.148,.218,ink)
@@ -126,7 +145,7 @@ L(root,bend,.13,.087,red);L(bend,P(i*.55,2.43,.14),.09,0,fire)
 for(let j=0;j<5;j++)L(P(i*.24,1.69+j*.06,-.04),P(i*(.41+j*.03),1.11+j*.13,-.37),.128,0,b.rage?red:ink)
 }else{
 let prev=P(i*.08,1.52,-.16)
-for(let j=1;j<=8;j++){let next=P(i*(.09+j*.04)+sin(time*4-j*.56)*.11,1.54-j*.068+sin(time*5-j*.6)*.09,-.2-j*.132);L(prev,next,.073,.055,red,4);prev=next}}
+for(let j=1;j<=8;j++){let next=P(i*(.09+j*.042)+sin(time*4-j*.56)*.13+j*.095,1.54-j*.039+sin(time*5-j*.6)*.09,-.32-j*.152);L(prev,next,.092-j*.006,.09-j*.008,red,4);prev=next}}
 }
 if(!big){L(P(0,1.87,0),P(0,2.12,0),.48,.07,0x886036,16);L(P(0,1.845,0),P(0,1.88,0),.492,.49,0xd5ad6f,16)}
 let progress=big?strike?clamp((.38-o.t)/.25):wind?clamp(1-o.t/o.span):0:attack?clamp((o.duration-o.t)/o.duration*1.8):0
@@ -146,19 +165,20 @@ if(wind&&o.t<.32){let a=at(1.56);for(let i=0;i<5;i++)rod(a,add(a,[sin(i*1.26),co
 let flakes=Array.from({length:430},()=>[random()*26-13,random()*11,random()*26-13])
 function scene(dt){
 actor(b,true);actor(p,false);origin=[0,0,0];yaw=0
-for(let [x,y,z] of flakes){let l=(y+11-time*1.13%11)%11,X=x+sin(time*.8+y)*1.8;tri([X,l,z],[X+.036,l+.04,z],[X-.019,l+.049,z],0xffffff)}
+for(let [x,y,z] of flakes){let l=(y+11-time*1.13%11)%11,X=x+sin(time*.8+y)*1.8;if(y>9)tri([X,l,z],[X+.115*cos(time*3+x),l+.08,z+.044],[X-.05,l+.08,z],0xb62a16);else tri([X,l,z],[X+.036,l+.04,z],[X-.019,l+.049,z],0xffffff)}
 for(let v of fx){v.t-=dt;v.d[1]-=14*dt;v.v=add(v.v,v.d,dt);rod(v.v,add(v.v,v.d,.049),.027,0,v.k,3)}
 fx=fx.filter(v=>v.t>0)
 let a=mode==='intro'?.32+.17*sin(time*.4):cam,r=dir(a+PI/2),f=dir(a),focus=[p.x,1.22,p.z],wide=innerWidth>innerHeight
-let eye=add(add(focus,f,-(wide?4.45:5.15)),r,wide?.88:.23);eye[1]=3.05+min(1.55,dist()*.16)
-let look=add(focus,f,min(4,dist()*.47));look[1]=1.15
+let eye=add(add(focus,f,-(wide?4.45:5.15)),r,wide?.88:.23);eye[1]=2.54+min(1.1,dist()*.1)
+let look=add(focus,f,min(4,dist()*.47));look[1]=1.38
 if(mode==='intro'){eye=add(add(focus,f,-3.4),r,1.36);eye[1]=1.84;look=[-1.3,1.43,.2]}
 eye[1]+=shake*(random()-.5);eye[0]+=shake*(random()-.5)
+document.body.style.backgroundPosition=(50+sin(cam)*24)+'% 0%'
 render(eye,look,mode==='intro'?1.58:1.48)
 $('glass').style.background='radial-gradient(ellipse,transparent 44%,rgba('+(flash>0?'185,26,9,'+flash:'4,8,11,.5')+'))'
 }
 let prev=performance.now()
 function frame(now){let dt=min(.04,(now-prev)*.001);prev=now
-if(mode!=='pause'){freeze-=dt;shake=max(0,shake-dt);flash=max(0,flash-dt);if(freeze<=0){time+=dt;if(mode==='play')update(dt);scene(dt)}}
+if(mode==='play'){freeze-=dt;shake=max(0,shake-dt);flash=max(0,flash-dt);if(freeze<=0){time+=dt;if(mode==='play')update(dt);scene(dt)}}
 requestAnimationFrame(frame)}
 requestAnimationFrame(frame)

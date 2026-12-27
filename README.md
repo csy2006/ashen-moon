@@ -1,6 +1,8 @@
 # 烬月 · 镇山门
+ 
+![镇山门](dist/art/scroll.webp)
 
-原创 WebGL 第三人称动作游戏。雪庭试炼，单场双阶段首领战。美术采用程序化低多边形风格，无需安装依赖。
+原创 WebGL 第三人称动作游戏。雪庭试炼，单场双阶段首领战。美术采用水墨远景与实时三维渲染，无需安装依赖。
 
 在仓库根目录执行 `python3 -m http.server 8000 --directory dist`，访问 http://localhost:8000 。也可直接打开 dist/index.html。需支持 WebGL，手机建议横屏。
 
