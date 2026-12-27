@@ -34,3 +34,12 @@ body{background-size:auto 70%}
 #enemy{font-size:14px}
 }
 @media(max-height:480px){#title{font-size:54px}#desc{margin:9px 0 14px;line-height:1.65;font-size:12px}#menu{padding-left:5%}#start{padding:11px 22px}#enemy{font-size:14px}#menu:after{background:linear-gradient(90deg,#f6efdeea, #f6efdebd 35%,transparent 63%)}}
+#inspect{border:1px solid #55351daa;background:#faf1db88;padding:12px 15px;margin-left:12px;color:#40261b}
+#inspect:hover{background:#fff9e2}
+#study{position:fixed;inset:0;pointer-events:none}
+#study button{pointer-events:auto;background:#1b1915dc;color:#f8e9c7}
+#leave{position:absolute;top:5%;left:5%}
+#label{position:absolute;left:9%;top:28%;font:clamp(32px,5vw,90px) brush,serif;writing-mode:vertical-rl;color:#211a16;letter-spacing:.17em;text-shadow:0 0 12px #fff5db}
+#rail{position:absolute;right:5%;bottom:6%;display:flex;gap:9px}
+#rail:before{content:"左右拖动旋转";position:absolute;bottom:120%;right:0;text-shadow:0 1px 4px black;letter-spacing:2px}
+@media(max-width:540px){#inspect,#menu a{font-size:12px;padding:10px;margin-left:4px}#label{left:4%;top:15%}#rail{bottom:4%}}

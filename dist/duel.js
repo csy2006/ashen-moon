@@ -98,69 +98,16 @@ for(let i=0;i<48;i++){let t=a+(end-a)*i/48,l=t+(end-a)/48
 quad(V(r*sin(t),y,r*cos(t)),V(r*sin(l),y,r*cos(l)),V((r+w)*sin(l),y,(r+w)*cos(l)),V((r+w)*sin(t),y,(r+w)*cos(t)),k)}}
 function actor(o,big){
 origin=[o.x,0,o.z];yaw=o.a
-let S=big?1.76:1,s=o.state,red=0xc62b18,cloth=big?0x53211d:0x243340,metal=big?0x363238:0x425462,trim=big?0xc88a3d:0xb48650
-let wind=s==='wind',strike=s==='swing',attack=['light','heavy','ult'].includes(s),fall=o.h<=0,low=fall?.73:s==='broken'?.5:s==='roll'?.56:s==='hurt'?.22:0
-let gait=sin(o.step)*(wind||attack?0:.31),breath=.025*sin(time*3),warn=o.red?0xff3311:0xffdc6a
+const S=big?1.81:1,s=o.state,wind=s==='wind',strike=s==='swing',attack=['light','heavy','ult'].includes(s),warn=o.red?0xff3311:0xffdc6a
 pole(0,.02,0,S*.55,.007,0x37444a,S*.58,20)
 if(wind){ring(o.red?4.6:4,.045,.08,warn,o.red?0:-1.81,o.red?T:1.81);ring(1.1+o.t/o.span*2,.05,.055,warn)}
 if(s==='guard')ring(.86,.85,.12,0xffd477,-1.55,1.55)
 if(s==='charging')ring(.8,.07,.04+p.charge*.12,fire)
 if(s==='ult')for(let i=0;i<9;i++){let a=T*i/9;pole(2*sin(a),.05,2*cos(a),.105,3.8*sin(PI*o.t),0xffde83,0)}
-const P=(x,y,z)=>V(x*S,(y-low+breath)*S,z*S),L=(a,b,r,h,k,n)=>rod(a,b,r*S,h*S,k,n)
-for(let i of [-1,1]){
-let foot=V(i*.26*S,.12*S,i*(gait+.12)*S),knee=P(i*.225,.53+low*.55,.19+i*gait*.48)
-L(foot,knee,.085,.14,ink);L(knee,P(i*.16,.93,0),.16,.2,cloth)
-L(foot,add(foot,dir(yaw),.25*S),.115,.09,ink);L(knee,add(knee,[0,-.09*S,0]),.142,.145,trim)
-}
-L(P(0,.6,0),P(0,1.08,0),.41,.22,cloth,10)
-L(P(0,.98,0),P(0,1.47,0),.235,big?.45:.325,metal,9)
-// Tapered, wind-driven coat panels
-for(let j=0;j<24;j++){
-let a=T*j/24,w=T/24,tail=.5-.5*cos(a)
-function hem(t,q){let flare=.249+q*(.19+tail*.18),drift=sin(time*3+t*3-q*4)*.064*q
-return P(sin(t)*flare+drift,1.1-q*(.57+tail*.32+.06*sin(8*t)),cos(t)*flare-q*q*tail*(.29+.13*sin(time*2.8+t)))}
-for(let m=0;m<5;m++)quad(hem(a,m/5),hem(a+w,m/5),hem(a+w,(m+1)/5),hem(a,(m+1)/5),m===4&&j%4===0?0x625244:[0x151817,0x2c2d2e,0x1c2124,0x343539][j%4])
-}
-if(!big){
-for(let j=0;j<26;j++){
-let t=j/25-.5
-let clothPoint=(x,q)=>P(x*(.76+.65*q)+q*.16*sin(time*3-q*4),1.49-q*(1.05-.49*Math.abs(x)+.073*sin(x*52)), -.26-.72*q*q-.072*sin(37*x+q*2+time*2))
-for(let m=0;m<6;m++)quad(clothPoint(t,m/6),clothPoint(t+.04,m/6),clothPoint(t+.04,(m+1)/6),clothPoint(t,(m+1)/6),j%5===1?0x383939:0x1b1e21)
-}
-for(let j=0;j<32;j++){let t=T*j/32;L(P(.49*cos(t),1.86,.49*sin(t)),P(0,2.15,0),.009,.002,0x4a443b,3)}
-}else{
-for(let i of [-1,1])for(let j=0;j<13;j++){
-let x=.23+.024*j
-L(P(i*x,1.55+j*.018,-.15),P(i*(x+.23),.76+sin(j*18)*.18,-.52+.15*cos(time*3+j)),.084,.002,j%4?0x201d1e:0x633634,4)}
-}
-for(let j=0;j<4;j++)L(P(0,.94+j*.1,0),P(0,1+j*.1,0),.282+j*.016,.27+j*.016,j===1?trim:ink,9)
-L(P(0,1.46,0),P(0,1.59,0),.29,.2,red)
-L(P(0,1.55,0),P(0,1.92,0),.148,.218,ink)
-L(P(0,1.62,.15),P(0,1.85,.16),.087,.16,big?0xc8b89a:metal)
-for(let i of [-1,1]){
-L(P(i*.035,1.76,.265),P(i*.131,1.79,.24),.018,.026,big?0xff4a13:fire)
-if(big){
-let root=P(i*.17,1.85,0),bend=P(i*.47,2.04,-.06)
-L(root,bend,.13,.087,red);L(bend,P(i*.55,2.43,.14),.09,0,fire)
-for(let j=0;j<5;j++)L(P(i*.24,1.69+j*.06,-.04),P(i*(.41+j*.03),1.11+j*.13,-.37),.128,0,b.rage?red:ink)
-}else{
-let prev=P(i*.08,1.52,-.16)
-for(let j=1;j<=8;j++){let next=P(i*(.09+j*.042)+sin(time*4-j*.56)*.13+j*.095,1.54-j*.039+sin(time*5-j*.6)*.09,-.32-j*.152);L(prev,next,.092-j*.006,.09-j*.008,red,4);prev=next}}
-}
-if(!big){L(P(0,1.87,0),P(0,2.12,0),.48,.07,0x886036,16);L(P(0,1.845,0),P(0,1.88,0),.492,.49,0xd5ad6f,16)}
-let progress=big?strike?clamp((.38-o.t)/.25):wind?clamp(1-o.t/o.span):0:attack?clamp((o.duration-o.t)/o.duration*1.8):0
-let swing=big?wind?1+progress*.85:strike?1.85-progress*3.6:1.04:attack?(o.chain===2&&s==='light'?-1:1)*(1.95-progress*3.8):s==='guard'?-.9:1.16
-let elev=wind?.18+progress*1.09:s==='charging'?1.42:s==='guard'?.97:attack||strike?.42-progress*.57:-.28
-let grip=P(.23+sin(swing)*.22,1.1+sin(elev)*.45,.36+cos(swing)*.18)
-for(let i of [-1,1]){let shoulder=P(i*(big?.45:.31),1.4,0),elbow=P(i*.47,1.1,.16),hand=i===1||attack||wind||s==='guard'?grip:P(-.39,.94,.33)
-L(shoulder,elbow,.165,.12,cloth);L(elbow,hand,.122,.075,metal);L(shoulder,P(i*(big?.64:.46),1.29,0),.215,.18,trim);L(shoulder,P(i*(big?.65:.49),1.35,0),.196,.161,metal)
-if(big)L(shoulder,P(i*.77,1.69,0),.133,0,trim)}
-let axis=[sin(yaw+swing)*cos(elev),sin(elev),cos(yaw+swing)*cos(elev)],at=d=>add(grip,axis,d*S)
-L(at(-.56),at(.32),.036,.043,wood);L(at(.24),at(.31),.158,.15,trim)
-let edge=wind&&o.t<.32?warn:b.rage&&big?0xff6633:0xf2ffff
-L(at(.31),at(1.52),big?.136:.077,.044,edge,4);L(at(1.52),at(1.83),.045,0,edge,4)
-if(attack||strike)ring(big?3.35:2.02,1.02,.16,big?red:0xffeca8,swing-1.4,swing+.65)
-if(wind&&o.t<.32){let a=at(1.56);for(let i=0;i<5;i++)rod(a,add(a,[sin(i*1.26),cos(i*1.26),0],.68),.095,0,warn)}
+figures.model(o,big)
+if(attack||strike){
+let q=strike?1-o.t/.38:1-o.t/o.duration,a=1.82-clamp((q-.09)*2.4)*3.77
+ring(big?3.35:2.02,1.02,.16,big?0xc62b18:0xffeca8,a-.85,a+.79)}
 }
 let flakes=Array.from({length:430},()=>[random()*26-13,random()*11,random()*26-13])
 function scene(dt){
@@ -169,7 +116,7 @@ for(let [x,y,z] of flakes){let l=(y+11-time*1.13%11)%11,X=x+sin(time*.8+y)*1.8;i
 for(let v of fx){v.t-=dt;v.d[1]-=14*dt;v.v=add(v.v,v.d,dt);rod(v.v,add(v.v,v.d,.049),.027,0,v.k,3)}
 fx=fx.filter(v=>v.t>0)
 let a=mode==='intro'?.32+.17*sin(time*.4):cam,r=dir(a+PI/2),f=dir(a),focus=[p.x,1.22,p.z],wide=innerWidth>innerHeight
-let eye=add(add(focus,f,-(wide?4.45:5.15)),r,wide?.88:.23);eye[1]=2.54+min(1.1,dist()*.1)
+let eye=add(add(focus,f,-(wide?3.95:4.45)),r,wide?1.15:.52);eye[1]=2.54+min(1.1,dist()*.1)
 let look=add(focus,f,min(4,dist()*.47));look[1]=1.38
 if(mode==='intro'){eye=add(add(focus,f,-3.4),r,1.36);eye[1]=1.84;look=[-1.3,1.43,.2]}
 eye[1]+=shake*(random()-.5);eye[0]+=shake*(random()-.5)
@@ -178,7 +125,35 @@ render(eye,look,mode==='intro'?1.58:1.48)
 $('glass').style.background='radial-gradient(ellipse,transparent 44%,rgba('+(flash>0?'185,26,9,'+flash:'4,8,11,.5')+'))'
 }
 let prev=performance.now()
-function frame(now){let dt=min(.04,(now-prev)*.001);prev=now
+function frame(now){let dt=min(.04,(now-prev)*.001);prev=now;if(mode==='study')portrait(dt)
 if(mode==='play'){freeze-=dt;shake=max(0,shake-dt);flash=max(0,flash-dt);if(freeze<=0){time+=dt;if(mode==='play')update(dt);scene(dt)}}
 requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
+
+// A separate orbit view uses the same meshes without advancing combat.
+let viewingBoss=false,closeup=false,rotation=PI+.38,dragX=null,previousMode
+function labelModel(){
+$('label').textContent=viewingBoss?'赤角':'行者'
+$('near').textContent=closeup?'全身':'近观'
+}
+$('inspect').onclick=()=>{
+previousMode=mode;mode='study';$('menu').style.display='none';$('study').hidden=false;labelModel()
+}
+$('leave').onclick=()=>{mode=previousMode;$('study').hidden=true;$('menu').style.display='flex';dragX=null}
+$('swap').onclick=()=>{viewingBoss=!viewingBoss;rotation=viewingBoss?.3:PI+.38;labelModel()}
+$('near').onclick=()=>{closeup=!closeup;labelModel()}
+c.addEventListener('pointerdown',e=>{if(mode==='study'){c.setPointerCapture(e.pointerId);dragX=e.clientX}})
+c.onpointermove=e=>{if(dragX!==null){rotation+=(e.clientX-dragX)*.014;dragX=e.clientX}}
+c.onlostpointercapture=()=>{dragX=null}
+function portrait(dt){
+if(dragX===null)rotation+=dt*.21
+time+=dt
+let scale=viewingBoss?1.81:1
+origin=[0,0,0];yaw=rotation
+let obj={step:0,state:'',t:0,red:false}
+figures.model(obj,viewingBoss)
+pole(0,.018,0,.5*scale,.006,0x343637,.56*scale,32)
+let center=(closeup?1.59:viewingBoss?1.23:1)*scale
+let distance=scale*(closeup?1.59:viewingBoss?3.85:3.18)
+render([0,center+.19*scale,-distance],[0,center,0],2.32)
+}

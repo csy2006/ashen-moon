@@ -71,4 +71,4 @@ let f=unit(sub(look,eye)),r=unit(cross([0,1,0],f)),u=cross(f,r)
 for(let [name,v] of Object.entries({eye,f,r,u}))g.uniform3fv(g.getUniformLocation(program,name),v)
 g.uniform1f(g.getUniformLocation(program,'aspect'),w/h);g.uniform1f(g.getUniformLocation(program,'zoom'),zoom*min(1,w/h*1.36))
 function draw(buf,n){g.bindBuffer(g.ARRAY_BUFFER,buf);for(let [i,key] of ['p','k'].entries()){let a=g.getAttribLocation(program,key);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,3,g.FLOAT,false,24,i*12)}g.drawArrays(g.TRIANGLES,0,n)}
-draw(env,count);draw(dyn,upload(dyn,g.DYNAMIC_DRAW))}
+draw(env,count);draw(dyn,upload(dyn,g.DYNAMIC_DRAW));figures.draw(eye,r,u,f,zoom*min(1,w/h*1.36),w/h)}
